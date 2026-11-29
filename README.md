@@ -23,6 +23,21 @@ GitHub Pages serves the `gh-pages` branch (Settings → Pages → Deploy from a 
 
 ---
 
+## Story website (scroll experience)
+
+**https://picasoeditors-cmyk.github.io/easy-buddy/story/**
+
+A scroll-driven narrative site that explains Easy Buddy through its limbic brain: a three.js particle brain (cortex, cerebellum, and the four limbic structures lighting up on cue), procedural HUD instruments, a growing neuron forest, and pinned GSAP chapters.
+
+Source lives in `site/` (Vite + three.js + GSAP ScrollTrigger + Lenis). Build it into `public/story/`, then deploy the app as usual:
+
+```bash
+cd site && npm install && npm run build && cd ..
+npm run deploy
+```
+
+---
+
 ## Use your own Claude in the chatbot (no API key)
 
 For a private demo on **your own laptop**, the chatbot can answer with your own Claude account. It goes through Claude Code, which ships inside the Claude desktop app.

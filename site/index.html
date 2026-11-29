@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Buddy — Sales with a heartbeat</title>
+  <meta name="description" content="Easy Buddy is the first AI sales agent with an emotional brain. It reads feelings, remembers people, and knows when not to sell." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span></span></div>
+
+  <!-- persistent HUD frame -->
+  <div class="frame" aria-hidden="true">
+    <div class="frame-tl mono"><span class="blip"></span> LIMBIC ENGINE <b id="chapter">00 · BOOT</b></div>
+    <div class="frame-tr mono"><span id="clock">00:00:00</span> · SIGNAL <i class="sig"><b></b><b></b><b></b><b></b></i></div>
+    <div class="frame-bl mono">SCROLL <b id="pct">000</b>% <span class="bar"><i id="pctbar"></i></span></div>
+    <div class="frame-br mono">EB-01 · 126 BPM · v1.0</div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#hero" aria-label="Easy Buddy home">
+      <svg viewBox="0 0 64 64" width="30" height="30"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#F9694A"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><circle cx="23" cy="27" r="4.4" fill="#fff"/><circle cx="41" cy="27" r="4.4" fill="#fff"/><path d="M20 38c3.5 5 8 7 12 7s8.5-2 12-7" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round"/></svg>
+      <span>Easy Buddy</span>
+    </a>
+    <nav class="links">
+      <a href="#engine">Engine</a><a href="#memory">Memory</a><a href="#moment">Moment</a><a href="#launch">Launch</a>
+    </nav>
+    <a class="btn primary small magnetic" href="../">Open prototype</a>
+  </header>
+
+  <main>
+    <!-- ─────────────────────────── 00 HERO ─────────────────────────── -->
+    <section id="hero" class="dark" data-chapter="00 · BOOT">
+      <div class="hero-dial" data-instrument="hero"></div>
+      <div class="hero-copy">
+        <p class="eyebrow mono"><span class="dot"></span> AI SALES AGENT · EMOTIONAL INTELLIGENCE</p>
+        <h1 class="display" data-split>Sales with a <em>heartbeat.</em></h1>
+        <p class="lede reveal">Easy Buddy is the first AI sales agent with an emotional brain. It reads feelings, remembers people — and knows when <b>not</b> to sell.</p>
+        <div class="ctas reveal">
+          <a class="btn primary magnetic" href="../">Open the live prototype</a>
+          <a class="btn ghost magnetic" href="#engine">Explore the brain ↓</a>
+        </div>
+      </div>
+
+      <aside class="sys-card reveal" aria-label="System status">
+        <div class="sys-head mono"><b>EASYBUDDY</b><span class="tag">● ACTIVE</span></div>
+        <div class="sys-big">
+          <span class="vlabel mono">BRAIN</span>
+          <span class="num" data-count="4.2">0.0</span>
+          <span class="mini mono"><i></i><i></i><i></i>1.0</span>
+        </div>
+        <div class="sys-dials">
+          <div class="mdial" style="--a:40deg"><span></span><em class="mono">EMP 86</em></div>
+          <div class="mdial" style="--a:200deg"><span></span><em class="mono">HUM 42</em></div>
+          <div class="mdial" style="--a:300deg"><span></span><em class="mono">WRM 82</em></div>
+        </div>
+        <dl class="sys-table">
+          <div><dt>Empathy</dt><dd>86</dd></div>
+          <div class="hi"><dt>Memory</dt><dd>true</dd></div>
+          <div><dt>Trust index</dt><dd>89%</dd></div>
+          <div><dt>Channels</dt><dd>4</dd></div>
+          <div><dt>Mode</dt><dd>Friend</dd></div>
+        </dl>
+      </aside>
+
+      <div class="hero-tags mono" aria-hidden="true">
+        <span style="--x:58%;--y:30%">AMY · −38</span>
+        <span style="--x:52%;--y:64%">HIP · 3 NOTES</span>
+        <span style="--x:66%;--y:76%">ACC · 89%</span>
+        <span style="--x:86%;--y:34%">PFC · STEP BACK</span>
+      </div>
+      <div class="scroll-cue mono"><span></span>SCROLL</div>
+    </section>
+
+    <!-- ─────────────────────────── 01 PROBLEM ─────────────────────────── -->
+    <section id="problem" class="light" data-chapter="01 · THE PROBLEM">
+      <div class="problem-stage">
+        <p class="eyebrow mono">01 — THE PROBLEM</p>
+        <h2 class="h2" data-split>Every small business hears this.</h2>
+        <div class="quote">
+          <div class="avatar">S</div>
+          <p>This looks amazing… but I can’t afford it right now <span class="emoji">😔</span></p>
+          <span class="meta mono">SOFIA · WHATSAPP · 21:42</span>
+        </div>
+        <div class="bots">
+          <div class="bot">🔥 10% OFF — today only!!</div>
+          <div class="bot">⏰ Offer ends in 09:59</div>
+          <div class="bot">Still there?? BUY NOW!!</div>
+        </div>
+        <h2 class="h2 verdict" data-split>Most bots push. <em>The customer leaves.</em></h2>
+        <div class="lost mono">STATUS · <b>last seen just now</b></div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── 02 ENGINE ─────────────────────────── -->
+    <section id="engine" class="dark" data-chapter="02 · LIMBIC ENGINE">
+      <div class="engine-stage">
+        <div class="engine-dial" data-instrument="engine"></div>
+        <div class="engine-intro">
+          <p class="eyebrow mono">02 — THE LIMBIC ENGINE</p>
+          <h2 class="h2" data-split>An emotional brain, <em>built for selling.</em></h2>
+          <p class="lede">Four regions, modelled on the human limbic system, think through every message.</p>
+        </div>
+
+        <ol class="rail mono" aria-label="Regions">
+          <li data-i="0"><i></i>01 AMYGDALA</li>
+          <li data-i="1"><i></i>02 HIPPOCAMPUS</li>
+          <li data-i="2"><i></i>03 ACCUMBENS</li>
+          <li data-i="3"><i></i>04 PREFRONTAL</li>
+        </ol>
+
+        <article class="region" data-i="0" style="--c:#FF6B4A">
+          <header class="mono"><span>CLASS · EMOTION</span><span>Ø 01</span></header>
+          <div class="r-title"><span class="r-num">01</span><h3>Amygdala</h3></div>
+          <p class="r-role">Reads feelings.</p>
+          <p class="r-copy">Detects budget stress, excitement, skepticism and hurt — in every single message.</p>
+          <div class="meter"><span class="mono">VALENCE</span><div class="track c"><i style="--v:-38"></i></div><b class="mono">−38</b></div>
+          <div class="meter"><span class="mono">FRICTION</span><div class="track"><i style="--w:74%"></i></div><b class="mono">74</b></div>
+          <div class="chips mono"><span>“can’t afford”</span><span>“cash is tight”</span><span>😔</span></div>
+        </article>
+
+        <article class="region" data-i="1" style="--c:#FFB020">
+          <header class="mono"><span>CLASS · MEMORY</span><span>Ø 02</span></header>
+          <div class="r-title"><span class="r-num">02</span><h3>Hippocampus</h3></div>
+          <p class="r-role">Remembers people.</p>
+          <p class="r-copy">Keeps the little things customers share — and brings them back at the right moment.</p>
+          <ul class="notes">
+            <li><span class="mono">LIFE EVENT</span>Opening a bakery next month</li>
+            <li><span class="mono">FINANCIAL TIMING</span>Tight on cash until Q2</li>
+            <li><span class="mono">CHECK-IN</span>Gentle check-in · early April</li>
+          </ul>
+        </article>
+
+        <article class="region" data-i="2" style="--c:#30D158">
+          <header class="mono"><span>CLASS · REWARD</span><span>Ø 03</span></header>
+          <div class="r-title"><span class="r-num">03</span><h3>Nucleus Accumbens</h3></div>
+          <p class="r-role">Builds trust.</p>
+          <p class="r-copy">Tracks how safe and delighted the customer feels, turn by turn.</p>
+          <div class="trust-row">
+            <div class="ring-mini" style="--p:.89"><b class="mono">89%</b></div>
+            <div class="spark"><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 50 C30 48 40 40 60 38 S100 30 120 18 S170 10 200 6" /></svg><span class="mono">TRUST · DELIGHT · FRICTION</span></div>
+          </div>
+        </article>
+
+        <article class="region" data-i="3" style="--c:#7C7CFF">
+          <header class="mono"><span>CLASS · STRATEGY</span><span>Ø 04</span></header>
+          <div class="r-title"><span class="r-num">04</span><h3>Prefrontal Cortex</h3></div>
+          <p class="r-role">Decides what to do.</p>
+          <p class="r-copy">Pitch, listen, joke — or step back to protect the relationship. And when safety matters, all selling switches off.</p>
+          <div class="strategy mono"><span>PITCH</span><span>LISTEN</span><span>HUMOR</span><span class="on">STEP BACK</span></div>
+          <div class="conf mono">CONFIDENCE <i><b style="width:94%"></b></i> 94%</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── 03 MEMORY ─────────────────────────── -->
+    <section id="memory" class="dark" data-chapter="03 · MEMORY">
+      <div class="memory-stage">
+        <canvas id="neurons" aria-hidden="true"></canvas>
+        <div class="mem-copy">
+          <p class="eyebrow mono">03 — MEMORY</p>
+          <h2 class="h2" data-split>Every conversation becomes <em>a memory.</em></h2>
+          <p class="lede">Easy Buddy grows a living map of each customer — so it can check in at the right time, instead of spamming.</p>
+        </div>
+        <div class="mem-tags" aria-hidden="true">
+          <span class="tag" data-i="0">Opening a bakery next month</span>
+          <span class="tag" data-i="1">Tight on cash until Q2</span>
+          <span class="tag" data-i="2">Sofia’s birthday · 14 Mar</span>
+          <span class="tag" data-i="3">Loves oat-milk lattes</span>
+          <span class="tag" data-i="4">Burned by a competitor</span>
+          <span class="tag" data-i="5">Check in · early April</span>
+        </div>
+        <div class="mem-index mono">
+          <i class="spectrum"></i>
+          <b>Memory trace</b><span>living customer map</span>
+          <div class="mem-count"><b id="memCount">00</b><b>06</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── 04 MOMENT ─────────────────────────── -->
+    <section id="moment" class="light" data-chapter="04 · THE MOMENT">
+      <div class="moment-stage">
+        <div class="moment-copy">
+          <p class="eyebrow mono">04 — THE MAGIC MOMENT</p>
+          <h2 class="h2" data-split>It turns a <s>no</s> into <em>trust.</em></h2>
+          <p class="lede">Any other bot would push a discount. Easy Buddy steps back, gives something real, and promises to check in later.</p>
+        </div>
+        <div class="moment-instrument">
+          <div data-instrument="trust"></div>
+          <div class="trust-core">
+            <span class="mono">TRUST INDEX</span>
+            <b id="trustNum">52</b><i>%</i>
+            <span class="mono mode" id="trustMode">READING…</span>
+          </div>
+          <div class="callout mono" style="--x:78%;--y:18%"><b>01</b> AMYGDALA<br>Budget stress</div>
+          <div class="callout mono" style="--x:4%;--y:70%"><b>02</b> HIPPOCAMPUS<br>Bakery · Q2</div>
+        </div>
+        <div class="chat">
+          <div class="chat-head"><div class="avatar">S</div><div><b>Sofia</b><span>online</span></div></div>
+          <div class="msg in" data-at="0.05">I’m opening a little bakery next month… but cash is tight until Q2 😔</div>
+          <div class="msg ghost" data-at="0.2">🔥 10% OFF if you buy today!</div>
+          <div class="banner mono" data-at="0.36">🛡 RELATIONSHIP PRESERVATION MODE</div>
+          <div class="msg out" data-at="0.48">Honestly, thank you for telling me 🙏 A new bakery is a big, brave thing.</div>
+          <div class="msg out" data-at="0.62">Here’s our free masterclass — no strings. I’ll check in when Q2 begins ✨</div>
+          <div class="msg in" data-at="0.8">Wow. That’s genuinely so kind 🥹</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── 05 LAUNCH ─────────────────────────── -->
+    <section id="launch" class="light alt" data-chapter="05 · LAUNCH">
+      <div class="launch-head">
+        <p class="eyebrow mono">05 — ZERO CODE</p>
+        <h2 class="h2" data-split>Live in two minutes. <em>No code.</em></h2>
+      </div>
+      <div class="launch-grid">
+        <article class="step reveal-up">
+          <header class="mono"><span>STEP</span><span>▲ 01</span></header>
+          <b class="step-num">01</b>
+          <h3>Paste your website</h3>
+          <p>Easy Buddy reads your products, prices and brand voice.</p>
+          <div class="url mono"><span class="g">◎</span><span class="typed" data-text="brewandbloom.co"></span><i>Scan</i></div>
+        </article>
+        <article class="step dark-step reveal-up">
+          <header class="mono"><span>STEP</span><span>▲ 02</span></header>
+          <b class="step-num">02</b>
+          <h3>Pick a personality</h3>
+          <p>Warm friend, witty concierge, calm consultant — or tune the sliders.</p>
+          <div class="sliders">
+            <label class="mono">EMPATHY<i style="--v:86%;--c:#FF6B4A"></i></label>
+            <label class="mono">HUMOR<i style="--v:42%;--c:#FFB020"></i></label>
+            <label class="mono">WARMTH<i style="--v:82%;--c:#FF375F"></i></label>
+            <label class="mono">SALES STYLE<i style="--v:22%;--c:#7C7CFF"></i></label>
+          </div>
+        </article>
+        <article class="step reveal-up">
+          <header class="mono"><span>STEP</span><span>▲ 03</span></header>
+          <b class="step-num">03</b>
+          <h3>Go live everywhere</h3>
+          <p>One tap each. Your buddy sells 24/7 on every channel.</p>
+          <div class="channels mono">
+            <span style="--c:#25D366">WhatsApp<i></i></span>
+            <span style="--c:#DD2A7B">Instagram<i></i></span>
+            <span style="--c:#6366F1">Website<i></i></span>
+            <span style="--c:#FF6B4A">Email<i></i></span>
+          </div>
+        </article>
+      </div>
+      <div class="ticker mono" aria-hidden="true"><div>REPLIES &lt; 4S · 24/7 · REMEMBERS EVERY CUSTOMER · NO PRESSURE, EVER · LIVE IN 1M 52S · REPLIES &lt; 4S · 24/7 · REMEMBERS EVERY CUSTOMER · NO PRESSURE, EVER · LIVE IN 1M 52S ·</div></div>
+    </section>
+
+    <!-- ─────────────────────────── 06 LEARN ─────────────────────────── -->
+    <section id="learn" class="dark" data-chapter="06 · LEARNING">
+      <div class="learn-stage">
+        <div class="learn-copy">
+          <p class="eyebrow mono">06 — FINE-TUNING</p>
+          <h2 class="h2" data-split>It learns why you won — <em>and why you lost.</em></h2>
+          <p class="lede">Connect your past chats. Easy Buddy finds what converts, what drives customers away, and tunes itself to win more.</p>
+        </div>
+        <div class="delta">
+          <header class="mono"><b>DELTA ACTIVITY</b><span>1,240 CHATS ▾</span></header>
+          <svg viewBox="0 0 600 260" preserveAspectRatio="none" class="delta-svg">
+            <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30D158" stop-opacity=".45"/><stop offset="1" stop-color="#30D158" stop-opacity="0"/></linearGradient></defs>
+            <g class="grid"><line x1="0" y1="65" x2="600" y2="65"/><line x1="0" y1="130" x2="600" y2="130"/><line x1="0" y1="195" x2="600" y2="195"/></g>
+            <path class="area" d="M0 230 L40 222 L80 226 L120 210 L160 214 L200 190 L240 196 L280 160 L320 168 L360 120 L400 128 L440 84 L480 92 L520 56 L560 60 L600 40 L600 260 L0 260 Z" fill="url(#dg)"/>
+            <path class="line" d="M0 230 L40 222 L80 226 L120 210 L160 214 L200 190 L240 196 L280 160 L320 168 L360 120 L400 128 L440 84 L480 92 L520 56 L560 60 L600 40"/>
+          </svg>
+          <div class="delta-nums">
+            <div><span class="mono">CONVERSION</span><b><span id="conv">18.4</span>%</b><em class="mono">projected</em></div>
+            <div><span class="mono">RETURN RATE</span><b><span id="ret">22</span>%</b><em class="mono">projected</em></div>
+          </div>
+          <div class="why">
+            <div class="col win"><span class="mono">WHY SALES CLOSED</span><p>Felt understood <b>34%</b></p><p>Fast replies <b>24%</b></p><p>Personal recall <b>19%</b></p></div>
+            <div class="col lose"><span class="mono">WHY SALES FAILED</span><p>Pushed price early <b>33%</b></p><p>Robotic tone <b>27%</b></p><p>Ignored objections <b>22%</b></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── 07 CTA ─────────────────────────── -->
+    <section id="cta" class="dark" data-chapter="07 · ONLINE">
+      <div class="cta-stage">
+        <p class="eyebrow mono">07 — ONLINE</p>
+        <h2 class="display" data-split>AI that sells like <em>a friend.</em></h2>
+        <p class="lede">Sales with a heartbeat. Live on WhatsApp, Instagram, your website and email — in two minutes.</p>
+        <div class="ctas">
+          <a class="btn primary magnetic" href="../">Open the live prototype</a>
+          <a class="btn ghost magnetic" href="https://github.com/picasoeditors-cmyk/easy-buddy">View on GitHub</a>
+        </div>
+      </div>
+      <footer class="foot mono">
+        <span>© 2026 EASY BUDDY</span><span>LIMBIC ENGINE v1.0 · INVESTOR PREVIEW</span><span>MADE WITH THREE.JS · GSAP</span>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
