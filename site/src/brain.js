@@ -9,16 +9,12 @@
 // Everything is driven by a `state` object the scroll story writes into.
 // ─────────────────────────────────────────────────────────────────────────────
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const REGIONS = [
-  { key: 'amygdala', color: '#FF3D2E', center: [0.36, -0.3, 0.27] },
-  { key: 'hippocampus', color: '#FFB800', center: [0.02, -0.16, 0.3] },
-  { key: 'accumbens', color: '#00E676', center: [0.55, -0.06, 0.12] },
-  { key: 'prefrontal', color: '#7B5CFF', center: [0.98, 0.22, 0.28] },
+  { key: 'amygdala', color: '#FF4A1C', center: [0.36, -0.3, 0.27] },
+  { key: 'hippocampus', color: '#E58A00', center: [0.02, -0.16, 0.3] },
+  { key: 'accumbens', color: '#00A85A', center: [0.55, -0.06, 0.12] },
+  { key: 'prefrontal', color: '#2B4BFF', center: [0.98, 0.22, 0.28] },
 ];
 
 /* ── deterministic noise ─────────────────────────────────────────────────── */
@@ -51,7 +47,7 @@ const fbm = (x, y, z) => vnoise(x, y, z) * 0.55 + vnoise(x * 2.1, y * 2.1, z * 2
 // ridged noise → sharp creases that read as sulci between rounded gyri
 const ridged = (x, y, z) => { const n = fbm(x, y, z) * 2 - 1; return 1 - Math.abs(n); };
 
-const PALETTE = ['#FFB800', '#FF3D2E', '#B14CFF', '#00B3FF', '#FFFFFF', '#FF6A00', '#7B5CFF'].map((c) => new THREE.Color(c));
+const PALETTE = ['#141418', '#2A2A30', '#45454D', '#FF5A1F', '#141418', '#2B4BFF', '#6A6A72'].map((c) => new THREE.Color(c));
 
 function randDir() {
   const u = R() * 2 - 1, th = R() * Math.PI * 2, s = Math.sqrt(1 - u * u);
@@ -87,7 +83,7 @@ function buildBrain() {
     const a = PALETTE[Math.floor(f * PALETTE.length * 1.3) % PALETTE.length];
     const b = PALETTE[(Math.floor(f * 9) + 2) % PALETTE.length];
     tmp.copy(a).lerp(b, fbm(x * 3, y * 3, z * 3));
-    if (fold > 0.86) tmp.lerp(new THREE.Color('#ffffff'), 0.55);   // bright gyral crowns
+    if (fold > 0.86) tmp.lerp(new THREE.Color('#FF5A1F'), 0.45);   // orange-lit gyral crowns
     push([x, y, z], [nx, ny, nz], tmp, R() < 0.55 ? 1 : 0, -1);
   }
   // Cerebellum with folia stripes
@@ -97,7 +93,7 @@ function buildBrain() {
     let x = c[0] + dx * r[0], y = c[1] + dy * r[1], z = c[2] + dz * r[2];
     const stripe = 0.5 + 0.5 * Math.sin((dy * 0.9 + dx * 0.3) * 38);
     x -= dx * 0.04 * stripe; y -= dy * 0.04 * stripe;
-    tmp.set(stripe > 0.6 ? '#B794F6' : '#6EA8FF').lerp(new THREE.Color('#ffffff'), stripe * 0.25);
+    tmp.set(stripe > 0.6 ? '#2B4BFF' : '#2A2A30').lerp(new THREE.Color('#8A8A92'), stripe * 0.3);
     push([x, y, z], [dx, dy, dz], tmp, 0, -1);
   }
   // Brainstem
@@ -105,7 +101,7 @@ function buildBrain() {
     const a = R() * Math.PI * 2, t = R();
     const x = -0.34 - t * 0.1, y = -0.55 - t * 0.55, z = 0;
     const rr = 0.13 - t * 0.03;
-    push([x + Math.cos(a) * rr * 0.8, y, z + Math.sin(a) * rr], [Math.cos(a), 0, Math.sin(a)], tmp.set('#8B5CF6'), 0, -1);
+    push([x + Math.cos(a) * rr * 0.8, y, z + Math.sin(a) * rr], [Math.cos(a), 0, Math.sin(a)], tmp.set('#3A3A40'), 0, -1);
   }
   // Deep limbic structures (mirrored left/right), dim until activated
   const cluster = (idx, n, fn) => {
@@ -191,7 +187,7 @@ const vert = /* glsl */ `
     p += dir*ex;
     p.xz = mat2(cos(sw), -sin(sw), sin(sw), cos(sw))*p.xz;
 
-    vec3 col = aColor*1.15; float boost = 0.0; float alpha = 0.9;
+    vec3 col = aColor; float boost = 0.0; float alpha = 1.0;
     bool deep = aRegion > -0.5;
     if (deep) { alpha = 0.06; }
     for (int i = 0; i < 4; i++) {
@@ -200,7 +196,7 @@ const vert = /* glsl */ `
       float pulse = 0.5 + 0.5*sin(uTime*5.0 - d*22.0);
       if (deep && abs(aRegion - float(i)) < 0.5) {
         alpha = mix(0.06, 1.0, on);
-        col = uRegCol[i]*(1.0 + 0.7*pulse*on);
+        col = uRegCol[i]*(1.0 + 0.25*pulse*on);
         boost += on*(0.9 + pulse*0.8);
       } else if (!deep) {
         float w = smoothstep(0.55, 0.0, d)*on;
@@ -226,7 +222,7 @@ const vert = /* glsl */ `
     vRot = aRand*6.2831 + uTime*(aRand-0.5);
     float twinkle = 0.7 + 0.3*sin(uTime*1.7 + aRand*40.0);
     vAlpha = alpha*twinkle*uOpacity*(1.0 - uExplode*0.35)*(1.0 + near*1.2 + uBeat*0.45);
-    vColor = mix(vColor, vec3(1.0, 0.55, 0.35), near*0.55);
+    vColor = mix(vColor, vec3(1.0, 0.35, 0.12), near*0.8);
   }
 `;
 const frag = /* glsl */ `
@@ -267,8 +263,8 @@ const lineFrag = /* glsl */ `
   void main(){
     float head = fract(uTime*0.45 + vOff*3.0);
     float pulse = smoothstep(0.14, 0.0, abs(vT - head));
-    float a = (0.05 + pulse*0.9)*uOpacity*(1.0 - uExplode);
-    gl_FragColor = vec4(mix(vec3(0.55,0.6,1.0), vec3(1.0,0.85,0.6), pulse), a);
+    float a = (0.07 + pulse*0.85)*uOpacity*(1.0 - uExplode);
+    gl_FragColor = vec4(mix(vec3(0.12,0.12,0.14), vec3(1.0,0.35,0.12), pulse), a);
   }
 `;
 
@@ -284,17 +280,17 @@ export function createBrain(canvas) {
 
   const geo = buildBrain();
   const uniforms = {
-    uTime: { value: 0 }, uPixel: { value: dpr * 60 }, uSize: { value: 0.11 },
+    uTime: { value: 0 }, uPixel: { value: dpr * 60 }, uSize: { value: 0.125 },
     uExplode: { value: 0 }, uOpacity: { value: 1 }, uFocus: { value: 0 }, uPointer: { value: 0 },
     uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uMouseOn: { value: 0 }, uBeat: { value: 0 },
     uRegC: { value: REGIONS.map((r) => new THREE.Vector3(...r.center)) },
     uRegCol: { value: REGIONS.map((r) => new THREE.Color(r.color)) },
     uRegOn: { value: [0, 0, 0, 0] },
   };
-  const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.NormalBlending });
   const points = new THREE.Points(geo, mat);
   const lineUniforms = { uTime: uniforms.uTime, uOpacity: { value: 1 }, uExplode: uniforms.uExplode };
-  const lines = new THREE.LineSegments(buildSynapses(geo), new THREE.ShaderMaterial({ uniforms: lineUniforms, vertexShader: lineVert, fragmentShader: lineFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const lines = new THREE.LineSegments(buildSynapses(geo), new THREE.ShaderMaterial({ uniforms: lineUniforms, vertexShader: lineVert, fragmentShader: lineFrag, transparent: true, depthWrite: false, blending: THREE.NormalBlending }));
 
   const brain = new THREE.Group();
   brain.add(points, lines);
@@ -304,12 +300,12 @@ export function createBrain(canvas) {
 
   // heartbeat shockwaves: thin rings that expand outward in 3D on every "lub"
   const waves = [0, 1, 2].map(() => {
-    const m = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.012, 160), new THREE.MeshBasicMaterial({ color: 0xff3d2e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const m = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.012, 160), new THREE.MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
     rig.add(m);
     return m;
   });
   // orbit streams: three tilted rings of glowing particles circling the brain
-  const orbits = [[1.75, 0.35, 0.2, 0x00e5ff], [2.05, -0.55, 0.9, 0xff2bd6], [2.4, 0.15, -0.6, 0xffb800]].map(([r, tx, tz, col], k) => {
+  const orbits = [[1.75, 0.35, 0.2, 0x1a1a1e], [2.05, -0.55, 0.9, 0xff5a1f], [2.4, 0.15, -0.6, 0x2b4bff]].map(([r, tx, tz, col], k) => {
     const g = new THREE.BufferGeometry(), pts = [];
     const n = Math.round(1400 * Q);
     for (let i = 0; i < n; i++) {
@@ -319,7 +315,7 @@ export function createBrain(canvas) {
       pts.push(Math.cos(a) * (r + jitter), (R() - 0.5) * 0.03, Math.sin(a) * (r + jitter));
     }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.016, color: col, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.016, color: col, transparent: true, opacity: 0.8, depthWrite: false }));
     o.rotation.set(tx, 0, tz);
     rig.add(o);
     return o;
@@ -330,14 +326,9 @@ export function createBrain(canvas) {
   const dp = [];
   for (let i = 0; i < 1800; i++) { const [x, y, z] = randDir(); const r = 2.2 + R() * 3.5; dp.push(x * r, y * r * 0.6, z * r); }
   dustG.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
-  const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ size: 0.012, color: 0x9aa3ff, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ size: 0.012, color: 0x8a8a92, transparent: true, opacity: 0.45, depthWrite: false }));
   scene.add(dust);
 
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 1.0, 0.5, 0.1);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
 
   // public state, written by the scroll story; current values ease toward it
   const state = { opacity: 1, x: 0.85, y: 0, scale: 1, explode: 0, focus: 0, regions: [0, 0, 0, 0], orbit: 0, tilt: 0 };
@@ -347,7 +338,7 @@ export function createBrain(canvas) {
 
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
-    renderer.setSize(w, h, false); composer.setSize(w, h);
+    renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.position.z = w / h < 1 ? 7.6 : 5.6; // phones: pull back
     camera.updateProjectionMatrix();
@@ -386,7 +377,7 @@ export function createBrain(canvas) {
     waves.forEach((w, i) => {
       const age = ((t - i * 0.35) % 1.05) / 1.05;              // staggered rings
       w.scale.setScalar(1.2 + age * 1.8);
-      w.material.opacity = Math.pow(1 - age, 2) * 0.32 * cur.opacity * (1 - cur.explode * 0.8);
+      w.material.opacity = Math.pow(1 - age, 2) * 0.5 * cur.opacity * (1 - cur.explode * 0.8);
       w.lookAt(camera.position);
     });
     orbits.forEach((o, i) => {
@@ -397,10 +388,9 @@ export function createBrain(canvas) {
     brain.rotation.x = cur.tilt + pointer.y * 0.25;
     brain.rotation.z = Math.sin(t * 0.3) * 0.03;
     dust.rotation.y = t * 0.02; dust.material.opacity = 0.45 * cur.opacity;
-    bloom.strength = 0.85 + cur.focus * 0.55;
 
     canvas.style.opacity = cur.opacity < 0.01 ? '0' : '1';
-    if (cur.opacity > 0.01) composer.render();
+    if (cur.opacity > 0.01) renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

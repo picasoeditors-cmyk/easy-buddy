@@ -25,9 +25,9 @@ gsap.ticker.lagSmoothing(0);
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 1.8 }); }));
 
 /* ── HUD instruments ─────────────────────────────────────────────────────── */
-$('[data-instrument="hero"]').innerHTML = minimalDial({ accent: '#FF3D2E', labels: [[40, 'EB · 01'], [160, 'LIMBIC'], [250, 'SIGNAL']], arc: [300, 352] });
-$('[data-instrument="engine"]').innerHTML = minimalDial({ accent: '#FF3D2E', labels: [[60, 'REGION SCAN'], [210, 'CORTEX']], arc: [20, 80] });
-$('[data-instrument="trust"]').innerHTML = minimalDial({ accent: '#FF3D2E', theme: 'light', labels: [[40, 'TRUST'], [200, 'RELATIONSHIP']], arc: [110, 170] });
+$('[data-instrument="hero"]').innerHTML = minimalDial({ accent: '#FF5A1F', theme: 'light', labels: [[40, 'EB · 01'], [160, 'LIMBIC'], [250, 'SIGNAL']], arc: [300, 352] });
+$('[data-instrument="engine"]').innerHTML = minimalDial({ accent: '#FF5A1F', theme: 'light', labels: [[60, 'REGION SCAN'], [210, 'CORTEX']], arc: [20, 80] });
+$('[data-instrument="trust"]').innerHTML = minimalDial({ accent: '#FF5A1F', theme: 'light', labels: [[40, 'TRUST'], [200, 'RELATIONSHIP']], arc: [110, 170] });
 
 /* ── split headlines into characters (see type.js) ────────────────────────── */
 const splits = new Map($$('[data-split]').map((el) => [el, splitChars(el)]));
@@ -58,11 +58,12 @@ function applyPreset(id) {
 }
 
 /* ── chapter tracking, frame HUD, nav contrast ───────────────────────────── */
-const chapterEl = $('#chapter'), pctEl = $('#pct'), pctBar = $('#pctbar');
+const chapterEl = $('#chapter'), pctEl = $('#pct'), pctBar = $('#pctbar'), knob = $('.knob');
 lenis.on('scroll', ({ progress }) => {
   const p = Math.round(clamp(progress) * 100);
   pctEl.textContent = String(p).padStart(3, '0');
   pctBar.style.width = p * 1.2 + 'px';
+  knob?.style.setProperty('--rot', (p * 7.2).toFixed(1) + 'deg');
 });
 const t0 = performance.now();
 setInterval(() => {
@@ -82,6 +83,7 @@ intro.add(() => $$('.readout .mono, .frame .mono').forEach((el, i) => scramble(e
 intro.from('#hero .reveal', { opacity: 0, y: 30, filter: 'blur(10px)', duration: 1.2, stagger: 0.12, ease: 'expo.out' }, 0.8);
 intro.add(() => $('#hero .instrument').classList.add('on'), 0.4);
 intro.from('.frame > div, .nav', { opacity: 0, duration: 1, stagger: 0.08 }, 0.6);
+intro.from('.hk-row', { yPercent: 60, opacity: 0, duration: 1.6, stagger: 0.15, ease: 'expo.out' }, 0.1);
 const roNum = $('#roNum');
 intro.to({ v: 0 }, { v: 89, duration: 2.4, ease: 'expo.out', onUpdate() { roNum.textContent = Math.round(this.targets()[0].v); } }, 0.9);
 // hero exit: pinned fly-through — copy dissolves, the dial zooms past, the brain rushes the camera
@@ -105,7 +107,8 @@ intro.to({ v: 0 }, { v: 89, duration: 2.4, ease: 'expo.out', onUpdate() { roNum.
   tl.to('.hero-copy', { yPercent: -35, opacity: 0, filter: 'blur(14px)', duration: 0.35, ease: 'power2.in' }, 0)
     .to('.readout', { y: -60, opacity: 0, filter: 'blur(10px)', duration: 0.3, ease: 'power2.in' }, 0)
     .to('.scroll-cue', { opacity: 0, duration: 0.1 }, 0)
-    .to('.hero-dial', { scale: 2.6, rotate: 60, opacity: 0, duration: 1, ease: 'power2.in' }, 0);
+    .to('.hero-dial', { scale: 2.6, rotate: 60, opacity: 0, duration: 1, ease: 'power2.in' }, 0)
+    .to('.hero-kinetic', { scale: 1.6, opacity: 0, duration: 0.8, ease: 'power2.in' }, 0);
 }
 // 3D headline: the copy block tilts toward the pointer, layers sit at different depths
 if (window.matchMedia('(hover: hover)').matches) {
@@ -137,6 +140,12 @@ $$('.eyebrow, .mem-index .mono, .delta header, .step header, .chat-head span').f
 });
 $$('.lede').forEach((el) => { if (!el.closest('#hero')) lightUp(el, ScrollTrigger); });
 $$('.mega').forEach((el) => megaBand(el, ScrollTrigger, () => lenis.velocity));
+// hero word rows lean with scroll speed (they also drift on their own via CSS)
+{
+  const rows = $$('.hk-row');
+  const sk = rows.map((r) => gsap.quickTo(r, 'skewX', { duration: 0.4, ease: 'power3' }));
+  gsap.ticker.add(() => { const v = Math.max(-18, Math.min(18, -lenis.velocity * 0.5)); sk.forEach((f, i) => f(i ? -v : v)); });
+}
 
 /* ── 01 PROBLEM (pinned) ─────────────────────────────────────────────────── */
 {

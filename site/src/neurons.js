@@ -4,7 +4,7 @@
 //  • The canvas backing store is re-synced to its CSS size every frame, so a layout
 //    change (pinning, scrollbar, window resize) can never smear it.
 //  • `grow` (0..1) comes from scroll; signals race root→leaf with short trails.
-const COLORS = ['#00E5FF', '#00F57A', '#FF2BD6', '#FF3B30', '#FFD400', '#8B5CFF'];
+const COLORS = ['#141418', '#FF5A1F', '#2B4BFF', '#3A3A40', '#141418', '#8A8A92'];
 
 function rng(seed) {
   return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let r = Math.imul(seed ^ (seed >>> 15), 1 | seed); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
@@ -97,7 +97,7 @@ export function createNeurons(canvas, { onNode } = {}) {
     ctx.clearRect(0, 0, W, H);
     const g = grow * 1.08;
     ctx.lineCap = 'round';
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'source-over';
     // dendrites, batched by colour × width band
     const bands = [[0, 0.9, 0.7], [0.9, 1.6, 1.15], [1.6, 9, 1.9]];
     for (const color of COLORS) {
@@ -131,19 +131,19 @@ export function createNeurons(canvas, { onNode } = {}) {
       const hx = X(s.x0 + (s.x1 - s.x0) * f), hy = Y(s.y0 + (s.y1 - s.y0) * f);
       const back = path[Math.max(0, idx - 3)];
       const grd = ctx.createLinearGradient(X(back.x0), Y(back.y0), hx, hy);
-      grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(1, 'rgba(255,255,255,0.95)');
+      grd.addColorStop(0, 'rgba(255,90,31,0)'); grd.addColorStop(1, 'rgba(255,90,31,1)');
       ctx.strokeStyle = grd; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(X(back.x0), Y(back.y0));
       for (let j = Math.max(0, idx - 3); j < idx; j++) ctx.lineTo(X(path[j].x1), Y(path[j].y1));
       ctx.lineTo(hx, hy); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FF5A1F'; ctx.beginPath(); ctx.arc(hx, hy, 2.6, 0, Math.PI * 2); ctx.fill();
     }
     // somas
     ctx.globalCompositeOperation = 'source-over';
     somas.forEach((s, i) => {
       if (g <= 0.01) return;
       const x = X(s.x), y = Y(s.y), r = 6 + 1.5 * Math.sin(t * 3 + i);
-      ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#141418'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, Math.PI * 2); ctx.stroke();
     });
     // memory nodes: HUD crosshair markers
@@ -154,13 +154,13 @@ export function createNeurons(canvas, { onNode } = {}) {
       if (!on) return;
       const x = X(n.x), y = Y(n.y), r = 11 + 2 * Math.sin(t * 4 + i);
       const [tx, ty] = tagPos(i);
-      ctx.globalAlpha = 0.85; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+      ctx.globalAlpha = 0.7; ctx.strokeStyle = '#141418'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 1; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 1; ctx.strokeStyle = '#141418'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x - r - 6, y); ctx.lineTo(x - r + 3, y); ctx.moveTo(x + r - 3, y); ctx.lineTo(x + r + 6, y);
       ctx.moveTo(x, y - r - 6); ctx.lineTo(x, y - r + 3); ctx.moveTo(x, y + r - 3); ctx.lineTo(x, y + r + 6); ctx.stroke();
-      ctx.fillStyle = n.color; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FF5A1F'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
   }

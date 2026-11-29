@@ -9,8 +9,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { gsap } from 'gsap';
 
-const GRAD = ['#FF3D2E', '#FF7A00', '#FFC400'];
-const GRAD_LIGHT = ['#FF2D1A', '#FF6A00', '#FF9500'];
+const GRAD = ['#FF3D12', '#FF5A1F', '#FF8A3D'];
+const GRAD_LIGHT = GRAD;
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 function gradAt(stops, t) {
   const seg = Math.min(stops.length - 2, Math.floor(t * (stops.length - 1)));
@@ -52,8 +52,8 @@ export function flipIn(chars, el, { delay = 0, stagger = 0.022, duration = 1.25 
     { yPercent: 0, rotateX: 0, z: 0, opacity: 1, filter: 'blur(0px)', duration, ease: 'expo.out', stagger: { each: stagger } }, 0);
   if (el) {
     tl.fromTo(el,
-      { textShadow: '-7px 0 rgba(255,0,170,0.95), 7px 0 rgba(0,229,255,0.95)' },
-      { textShadow: '0px 0 rgba(255,0,170,0), 0px 0 rgba(0,229,255,0)', duration: 0.9, ease: 'power3.out', clearProps: 'textShadow' }, 0.15 + chars.length * stagger * 0.6);
+      { textShadow: '-7px 0 rgba(255,90,31,0.9), 7px 0 rgba(43,75,255,0.85)' },
+      { textShadow: '0px 0 rgba(255,90,31,0), 0px 0 rgba(43,75,255,0)', duration: 0.9, ease: 'power3.out', clearProps: 'textShadow' }, 0.15 + chars.length * stagger * 0.6);
   }
   return tl;
 }
