@@ -15,10 +15,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const REGIONS = [
-  { key: 'amygdala', color: '#FF6B4A', center: [0.36, -0.3, 0.27] },
-  { key: 'hippocampus', color: '#FFB020', center: [0.02, -0.16, 0.3] },
-  { key: 'accumbens', color: '#30D158', center: [0.55, -0.06, 0.12] },
-  { key: 'prefrontal', color: '#7C7CFF', center: [0.98, 0.22, 0.28] },
+  { key: 'amygdala', color: '#FF3D2E', center: [0.36, -0.3, 0.27] },
+  { key: 'hippocampus', color: '#FFB800', center: [0.02, -0.16, 0.3] },
+  { key: 'accumbens', color: '#00E676', center: [0.55, -0.06, 0.12] },
+  { key: 'prefrontal', color: '#7B5CFF', center: [0.98, 0.22, 0.28] },
 ];
 
 /* ── deterministic noise ─────────────────────────────────────────────────── */
@@ -51,7 +51,7 @@ const fbm = (x, y, z) => vnoise(x, y, z) * 0.55 + vnoise(x * 2.1, y * 2.1, z * 2
 // ridged noise → sharp creases that read as sulci between rounded gyri
 const ridged = (x, y, z) => { const n = fbm(x, y, z) * 2 - 1; return 1 - Math.abs(n); };
 
-const PALETTE = ['#FFC24B', '#FF7A59', '#B794F6', '#6EA8FF', '#F4F4F5', '#FF9F43', '#8B5CF6'].map((c) => new THREE.Color(c));
+const PALETTE = ['#FFB800', '#FF3D2E', '#B14CFF', '#00B3FF', '#FFFFFF', '#FF6A00', '#7B5CFF'].map((c) => new THREE.Color(c));
 
 function randDir() {
   const u = R() * 2 - 1, th = R() * Math.PI * 2, s = Math.sqrt(1 - u * u);
@@ -186,7 +186,7 @@ const vert = /* glsl */ `
     p += dir*ex;
     p.xz = mat2(cos(sw), -sin(sw), sin(sw), cos(sw))*p.xz;
 
-    vec3 col = aColor; float boost = 0.0; float alpha = 0.78;
+    vec3 col = aColor*1.15; float boost = 0.0; float alpha = 0.9;
     bool deep = aRegion > -0.5;
     if (deep) { alpha = 0.06; }
     for (int i = 0; i < 4; i++) {
@@ -299,7 +299,7 @@ export function createBrain(canvas) {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.55, 0.12);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 1.0, 0.5, 0.1);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -343,7 +343,7 @@ export function createBrain(canvas) {
     brain.rotation.x = cur.tilt + pointer.y * 0.25;
     brain.rotation.z = Math.sin(t * 0.3) * 0.03;
     dust.rotation.y = t * 0.02; dust.material.opacity = 0.45 * cur.opacity;
-    bloom.strength = 0.65 + cur.focus * 0.5;
+    bloom.strength = 0.85 + cur.focus * 0.55;
 
     canvas.style.opacity = cur.opacity < 0.01 ? '0' : '1';
     if (cur.opacity > 0.01) composer.render();

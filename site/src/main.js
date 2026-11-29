@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createBrain, REGIONS } from './brain.js';
 import { createNeurons } from './neurons.js';
 import { instrument } from './hud.js';
+import { splitChars, flipIn, scramble, lightUp, megaBand } from './type.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, el = document) => el.querySelector(s);
@@ -24,31 +25,13 @@ gsap.ticker.lagSmoothing(0);
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 1.8 }); }));
 
 /* ── HUD instruments ─────────────────────────────────────────────────────── */
-$('[data-instrument="hero"]').innerHTML = instrument({ accent: '#FF6B4A', seed: 7, labels: [[30, 'EB · 01'], [150, 'SIGNAL'], [270, 'LIMBIC']] });
-$('[data-instrument="engine"]').innerHTML = instrument({ accent: '#FF6B4A', seed: 19, labels: [[60, 'REGION SCAN'], [200, 'CORTEX'], [320, 'DEPTH 0.42']] });
-$('[data-instrument="trust"]').innerHTML = instrument({ accent: '#FF6B4A', seed: 31, theme: 'light', labels: [[40, 'TRUST'], [160, 'RELATIONSHIP'], [280, 'X 89']] });
+$('[data-instrument="hero"]').innerHTML = instrument({ accent: '#FF3D2E', seed: 7, labels: [[30, 'EB · 01'], [150, 'SIGNAL'], [270, 'LIMBIC']] });
+$('[data-instrument="engine"]').innerHTML = instrument({ accent: '#FF3D2E', seed: 19, labels: [[60, 'REGION SCAN'], [200, 'CORTEX'], [320, 'DEPTH 0.42']] });
+$('[data-instrument="trust"]').innerHTML = instrument({ accent: '#FF3D2E', seed: 31, theme: 'light', labels: [[40, 'TRUST'], [160, 'RELATIONSHIP'], [280, 'X 89']] });
 
-/* ── split headlines into masked words ───────────────────────────────────── */
-function split(el) {
-  const walk = (node) => {
-    [...node.childNodes].forEach((ch) => {
-      if (ch.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        ch.textContent.split(/(\s+)/).forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-          const w = document.createElement('span'); w.className = 'w';
-          const i = document.createElement('span'); i.textContent = part;
-          w.appendChild(i); frag.appendChild(w);
-        });
-        ch.replaceWith(frag);
-      } else if (ch.nodeType === 1) walk(ch);
-    });
-  };
-  walk(el);
-  return $$('.w > span', el);
-}
-const splits = new Map($$('[data-split]').map((el) => [el, split(el)]));
+/* ── split headlines into characters (see type.js) ────────────────────────── */
+const splits = new Map($$('[data-split]').map((el) => [el, splitChars(el)]));
+const regionTitles = $$('.region h3').map((h) => splitChars(h));
 
 /* ── brain ───────────────────────────────────────────────────────────────── */
 const brain = createBrain($('#gl'));
@@ -90,8 +73,9 @@ applyPreset('hero');
 S.explode = 1.4; // the brain assembles on load
 const intro = gsap.timeline({ delay: 0.2 });
 intro.to(S, { explode: 0, duration: 2.6, ease: 'expo.out' }, 0);
-intro.from(splits.get($('#hero .display')), { yPercent: 115, rotate: 4, duration: 1.3, stagger: 0.08, ease: 'expo.out' }, 0.35);
-intro.from('#hero .eyebrow', { opacity: 0, y: 16, duration: 0.8, ease: 'expo.out' }, 0.3);
+intro.add(flipIn(splits.get($('#hero .display')), $('#hero .display'), { stagger: 0.035, duration: 1.5 }), 0.35);
+intro.add(() => scramble($('#hero .eyebrow'), { duration: 1.1 }), 0.25);
+intro.add(() => $$('.sys-card .mono, .frame .mono').forEach((el, i) => scramble(el, { duration: 0.8, delay: i * 0.05 })), 1.0);
 intro.from('#hero .reveal', { opacity: 0, y: 30, filter: 'blur(10px)', duration: 1.2, stagger: 0.12, ease: 'expo.out' }, 0.8);
 intro.from('.hero-tags span', { opacity: 0, x: -20, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 1.3);
 intro.add(() => $('#hero .instrument').classList.add('on'), 0.4);
@@ -103,15 +87,23 @@ gsap.to('.hero-copy', { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: 
 gsap.to('.hero-dial', { scale: 1.6, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 20%', scrub: true } });
 gsap.to('.sys-card, .hero-tags', { y: -120, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: '20% top', end: 'bottom 30%', scrub: true } });
 
-/* ── generic headline reveals ────────────────────────────────────────────── */
-splits.forEach((words, el) => {
+/* ── generic headline reveals: 3D letter flips + RGB split, labels decode, ledes light up ── */
+splits.forEach((chars, el) => {
   if (el.closest('#hero') || el.classList.contains('verdict')) return;
-  gsap.from(words, { yPercent: 115, rotate: 3, duration: 1.1, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 82%', toggleActions: 'play none none reverse' } });
+  gsap.set(chars, { opacity: 0 });
+  let tl = null;
+  ScrollTrigger.create({
+    trigger: el, start: 'top 82%',
+    onEnter: () => { tl?.kill(); tl = flipIn(chars, el); },
+    onLeaveBack: () => { tl?.kill(); gsap.set(chars, { opacity: 0 }); },
+  });
 });
-$$('.lede, .eyebrow').forEach((el) => {
+$$('.eyebrow, .mem-index .mono, .delta header, .step header, .chat-head span').forEach((el) => {
   if (el.closest('#hero')) return;
-  gsap.from(el, { opacity: 0, y: 24, filter: 'blur(8px)', duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' } });
+  ScrollTrigger.create({ trigger: el, start: 'top 90%', onEnter: () => scramble(el, { duration: 0.9 }) });
 });
+$$('.lede').forEach((el) => { if (!el.closest('#hero')) lightUp(el, ScrollTrigger); });
+$$('.mega').forEach((el) => megaBand(el, ScrollTrigger, () => lenis.velocity));
 
 /* ── 01 PROBLEM (pinned) ─────────────────────────────────────────────────── */
 {
@@ -121,7 +113,7 @@ $$('.lede, .eyebrow').forEach((el) => {
   tl.to('.quote', { x: () => -window.innerWidth * 0.12, duration: 0.5 }, 0.55);
   tl.to('.bot', { '--strike': 1, duration: 0.3, stagger: 0.1 }, 1.45);
   tl.to('.bot', { opacity: 0.35, filter: 'grayscale(1)', duration: 0.3 }, 1.7);
-  tl.from(splits.get($('.verdict')), { yPercent: 115, duration: 0.5, stagger: 0.05, ease: 'expo.out' }, 1.75);
+  tl.from(splits.get($('.verdict')), { yPercent: 120, rotateX: -100, opacity: 0, duration: 0.5, stagger: 0.012, ease: 'expo.out' }, 1.75);
   tl.to('.quote', { opacity: 0.35, filter: 'grayscale(1) blur(2px)', scale: 0.92, duration: 0.4 }, 2.05);
   tl.from('.lost', { opacity: 0, y: 20, duration: 0.3 }, 2.2);
   tl.to({}, { duration: 0.3 });
@@ -139,7 +131,12 @@ $$('.lede, .eyebrow').forEach((el) => {
       ? { opacity: 1, x: 0, duration: 0.9, ease: 'expo.out', overwrite: true }
       : { opacity: 0, x: k < i ? -40 : 40, duration: 0.45, ease: 'power2.in', overwrite: true }));
     rail.forEach((li, k) => { li.classList.toggle('on', k === i); li.style.setProperty('--c', REGIONS[k].color); });
-    if (i >= 0) engDial.querySelector('svg').style.setProperty('--acc', REGIONS[i].color);
+    if (i >= 0) {
+      engDial.querySelector('svg').style.setProperty('--acc', REGIONS[i].color);
+      flipIn(regionTitles[i], panels[i].querySelector('h3'), { stagger: 0.03, duration: 1 });
+      scramble(panels[i].querySelector('header'), { duration: 0.7 });
+      scramble(panels[i].querySelector('.r-role'), { duration: 0.6, delay: 0.15 });
+    }
     gsap.to('.engine-intro', { opacity: i < 0 ? 1 : 0, y: i < 0 ? 0 : -30, duration: 0.6, overwrite: true });
   };
   ScrollTrigger.create({
@@ -164,11 +161,9 @@ $$('.lede, .eyebrow').forEach((el) => {
 {
   const tags = $$('.mem-tags .tag'), count = $('#memCount');
   const neurons = createNeurons($('#neurons'), {
-    onNode: (i, x, y, on = true) => {
+    onNode: (i, on) => {
       const t = tags[i];
       if (!t) return;
-      t.style.left = Math.max(140, Math.min(window.innerWidth - 140, x)) + 'px';
-      t.style.top = Math.max(150, Math.min(window.innerHeight - 70, y)) + 'px';
       t.classList.toggle('on', on);
       count.textContent = String(tags.filter((e) => e.classList.contains('on')).length).padStart(2, '0');
     },
@@ -177,11 +172,20 @@ $$('.lede, .eyebrow').forEach((el) => {
   ScrollTrigger.create({
     trigger: '#memory', start: 'top top', end: '+=260%', pin: '.memory-stage', scrub: true,
     onUpdate: (self) => { neurons.grow = clamp(self.progress * 1.15); },
-    onToggle: (self) => { live = self.isActive; },
   });
-  // also draw a little before/after the pin so the canvas never looks empty mid-scroll
   ScrollTrigger.create({ trigger: '#memory', start: 'top bottom', end: 'bottom top', onToggle: (self) => { live = self.isActive; } });
-  gsap.ticker.add((time) => { if (live) neurons.draw(time); });
+  gsap.ticker.add((time) => {
+    if (!live) return;
+    neurons.draw(time);
+    // tags ride on their nodes every frame (stays correct through any resize)
+    const [w, h] = neurons.size;
+    tags.forEach((t, i) => {
+      const [x, y, side] = neurons.tagPos(i);
+      t.style.setProperty('--tx', Math.max(20, Math.min(w - 20, x)).toFixed(1) + 'px');
+      t.style.setProperty('--ty', Math.max(100, Math.min(h - 30, y)).toFixed(1) + 'px');
+      t.dataset.side = side > 0 ? 'r' : 'l';
+    });
+  });
 }
 
 /* ── 04 MOMENT (pinned trust instrument) ─────────────────────────────────── */
@@ -197,7 +201,7 @@ $$('.lede, .eyebrow').forEach((el) => {
       num.textContent = Math.round(trust);
       inst.style.setProperty('--trust', (trust / 100).toFixed(3));
       mode.textContent = p < 0.18 ? 'READING…' : p < 0.36 ? 'BUDGET STRESS' : p < 0.6 ? 'STEP BACK' : 'TRUST ↑';
-      mode.style.color = p < 0.6 ? 'var(--coral)' : 'var(--emerald)';
+      mode.style.color = p < 0.6 ? 'var(--coral)' : '#00b85c';
     },
   });
   gsap.from('.callout', { opacity: 0, scale: 0.8, stagger: 0.2, scrollTrigger: { trigger: '#moment', start: 'top 40%' } });
@@ -266,7 +270,7 @@ ScrollTrigger.create({
 
 
 /* ── chapter tracking (created after every pin so positions include pin spacing) ── */
-$$('main > section').forEach((sec) => {
+$$('main > section, main > .mega').forEach((sec) => {
   ScrollTrigger.create({
     trigger: sec, start: 'top 55%', end: 'bottom 55%',
     onToggle: (self) => {
