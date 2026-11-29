@@ -70,7 +70,7 @@ export function createNeurons(canvas, { onNode } = {}) {
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const mobile = W < 900;
-    const rect = mobile ? { x: W * 0.04, y: H * 0.42, w: W * 0.92, h: H * 0.5 } : { x: W * 0.42, y: H * 0.12, w: W * 0.54, h: H * 0.76 };
+    const rect = mobile ? { x: W * 0.12, y: H * 0.47, w: W * 0.76, h: H * 0.42 } : { x: W * 0.42, y: H * 0.12, w: W * 0.54, h: H * 0.76 };
     const bw = bounds.x1 - bounds.x0, bh = bounds.y1 - bounds.y0;
     sc = Math.min(rect.w / bw, rect.h / bh);
     ox = rect.x + (rect.w - bw * sc) / 2 - bounds.x0 * sc;

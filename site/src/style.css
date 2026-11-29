@@ -543,3 +543,31 @@ section.light, section.light.alt { background: #f5f5f2; background-image: var(--
   .hero-kinetic { justify-content: flex-start; padding-top: 12vh; }
 }
 @media (prefers-reduced-motion: reduce) { .hk-track { animation: none; } }
+
+/* ── phone: 01 PROBLEM — headline / quote / pushy bots / verdict stacked, no overlap ── */
+@media (max-width: 760px) {
+  .problem-stage { height: 100svh; padding: max(15svh, 112px) 6vw 0; }
+  .problem-stage .eyebrow { margin-bottom: 12px; }
+  .problem-stage .h2 { font-size: clamp(30px, 9vw, 44px); }
+  .quote { top: 33svh; left: 6vw; right: 6vw; width: auto; transform: none; padding: 18px 18px 20px 72px; border-radius: 22px; }
+  .quote p { font-size: 17px; }
+  .quote .avatar { left: 18px; top: 18px; width: 40px; height: 40px; font-size: 17px; }
+  .quote .meta { margin-top: 8px; font-size: 9px; }
+  .bots { top: 57svh; right: 6vw; gap: 8px; }
+  .bot { font-size: 14px; padding: 10px 14px; border-radius: 16px 16px 5px 16px; }
+  .verdict { left: 6vw; right: 6vw; bottom: 9svh; font-size: clamp(28px, 8.4vw, 40px); }
+  .lost { display: none; }
+}
+
+/* ── phone/tablet: 03 MEMORY — copy on top, neuron map below, tags kept on screen ── */
+@media (max-width: 900px) {
+  .memory-stage { height: 100svh; }
+  .memory-stage::after { background: linear-gradient(180deg, rgba(236, 236, 232, 0.97) 0%, rgba(236, 236, 232, 0.9) 34%, transparent 44%); }
+  .mem-copy { top: max(13svh, 112px); left: 6vw; right: 6vw; max-width: none; }
+  .mem-copy .eyebrow { margin-bottom: 10px; }
+  .mem-copy .h2 { font-size: clamp(28px, 8vw, 46px); }
+  .mem-copy .lede { font-size: 14px; margin-top: 12px; max-width: 520px; }
+  .mem-tags .tag { font-size: 10px; padding: 5px 9px; }
+  .mem-tags .tag::before { width: 5px; height: 5px; margin-right: 6px; }
+  .mem-index { display: none; }
+}

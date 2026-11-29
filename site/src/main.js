@@ -152,7 +152,7 @@ $$('.mega').forEach((el) => megaBand(el, ScrollTrigger, () => lenis.velocity));
   const tl = gsap.timeline({ scrollTrigger: { trigger: '#problem', start: 'top top', end: '+=200%', pin: '.problem-stage', scrub: 0.6 } });
   tl.from('.quote', { scale: 0.7, opacity: 0, y: 60, duration: 0.6, ease: 'back.out(1.6)' }, 0.05);
   $$('.bot').forEach((b, i) => tl.from(b, { x: 220, opacity: 0, scale: 0.6, rotate: 6, duration: 0.35, ease: 'back.out(2)' }, 0.55 + i * 0.25));
-  tl.to('.quote', { x: () => -window.innerWidth * 0.12, duration: 0.5 }, 0.55);
+  tl.to('.quote', { x: () => (window.innerWidth < 760 ? 0 : -window.innerWidth * 0.12), duration: 0.5 }, 0.55);
   tl.to('.bot', { '--strike': 1, duration: 0.3, stagger: 0.1 }, 1.45);
   tl.to('.bot', { opacity: 0.35, filter: 'grayscale(1)', duration: 0.3 }, 1.7);
   tl.from(splits.get($('.verdict')), { yPercent: 120, rotateX: -100, opacity: 0, duration: 0.5, stagger: 0.012, ease: 'expo.out' }, 1.75);
@@ -223,8 +223,12 @@ $$('.mega').forEach((el) => megaBand(el, ScrollTrigger, () => lenis.velocity));
     const [w, h] = neurons.size;
     tags.forEach((t, i) => {
       const [x, y, side] = neurons.tagPos(i);
-      t.style.setProperty('--tx', Math.max(20, Math.min(w - 20, x)).toFixed(1) + 'px');
-      t.style.setProperty('--ty', Math.max(100, Math.min(h - 30, y)).toFixed(1) + 'px');
+      // keep the whole pill on screen: right-side tags grow rightwards, left-side leftwards
+      const tw = t.offsetWidth, m = 10;
+      const cx = side > 0 ? Math.max(m, Math.min(w - tw - m, x)) : Math.min(w - m, Math.max(tw + m, x));
+      const top = w < 900 ? h * 0.4 : 100;
+      t.style.setProperty('--tx', cx.toFixed(1) + 'px');
+      t.style.setProperty('--ty', Math.max(top, Math.min(h - 30, y)).toFixed(1) + 'px');
       t.dataset.side = side > 0 ? 'r' : 'l';
     });
   });
