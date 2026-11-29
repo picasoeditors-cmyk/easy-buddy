@@ -91,3 +91,17 @@ export function gauge({ r = 200, accent = '#30D158', theme = 'light' } = {}) {
     <g class="ring spin-5">${arcs(r - 34, [[0, 50], [70, 95], [180, 260]], { w: 3 })}</g>
   </svg>`;
 }
+
+// Minimal instrument: hairlines, sparse ticks, one accent arc, a slow scanner.
+// Restraint over density — every element earns its place.
+export function minimalDial({ size = 1000, accent = '#FF3D2E', theme = 'dark', labels = [], arc = [300, 350] } = {}) {
+  const notch = [0, 90, 180, 270].map((a) => { const [x0, y0] = polar(486, a), [x1, y1] = polar(470, a); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke-width="2"/>`; }).join('');
+  const caps = arc.map((a) => { const [x, y] = polar(420, a); return `<circle cx="${x}" cy="${y}" r="5" class="cap"/>`; }).join('');
+  const lbl = labels.map(([deg, t]) => label(445, deg, t, 'outer')).join('');
+  return `<svg class="instrument minimal ${theme}" viewBox="-${size / 2} -${size / 2} ${size} ${size}" style="--acc:${accent}" aria-hidden="true">
+    <g class="ring spin-6"><circle r="480" class="hair" fill="none"/>${notch}</g>
+    <g class="ring spin-2">${ticks(456, 120, 7, { w: 1, from: 20, to: 140, every: 10, longLen: 14 })}${ticks(456, 90, 7, { w: 1, from: 200, to: 290, every: 10, longLen: 14 })}${lbl}</g>
+    <g class="ring spin-3"><path d="${arcPath(420, arc[0], arc[1])}" class="acc-arc" fill="none"/>${caps}</g>
+    <g class="ring spin-5"><path d="${arcPath(390, 0, 26)}" class="scan" fill="none"/><circle r="390" class="hair faint" fill="none"/></g>
+  </svg>`;
+}

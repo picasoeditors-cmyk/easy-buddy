@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createBrain, REGIONS } from './brain.js';
 import { createNeurons } from './neurons.js';
-import { instrument } from './hud.js';
+import { minimalDial } from './hud.js';
 import { splitChars, flipIn, scramble, lightUp, megaBand } from './type.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,9 +25,9 @@ gsap.ticker.lagSmoothing(0);
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 1.8 }); }));
 
 /* ── HUD instruments ─────────────────────────────────────────────────────── */
-$('[data-instrument="hero"]').innerHTML = instrument({ accent: '#FF3D2E', seed: 7, labels: [[30, 'EB · 01'], [150, 'SIGNAL'], [270, 'LIMBIC']] });
-$('[data-instrument="engine"]').innerHTML = instrument({ accent: '#FF3D2E', seed: 19, labels: [[60, 'REGION SCAN'], [200, 'CORTEX'], [320, 'DEPTH 0.42']] });
-$('[data-instrument="trust"]').innerHTML = instrument({ accent: '#FF3D2E', seed: 31, theme: 'light', labels: [[40, 'TRUST'], [160, 'RELATIONSHIP'], [280, 'X 89']] });
+$('[data-instrument="hero"]').innerHTML = minimalDial({ accent: '#FF3D2E', labels: [[40, 'EB · 01'], [160, 'LIMBIC'], [250, 'SIGNAL']], arc: [300, 352] });
+$('[data-instrument="engine"]').innerHTML = minimalDial({ accent: '#FF3D2E', labels: [[60, 'REGION SCAN'], [210, 'CORTEX']], arc: [20, 80] });
+$('[data-instrument="trust"]').innerHTML = minimalDial({ accent: '#FF3D2E', theme: 'light', labels: [[40, 'TRUST'], [200, 'RELATIONSHIP']], arc: [110, 170] });
 
 /* ── split headlines into characters (see type.js) ────────────────────────── */
 const splits = new Map($$('[data-split]').map((el) => [el, splitChars(el)]));
@@ -47,6 +47,9 @@ const PRESETS = {
   cta: { opacity: 0.7, x: 0, y: 0.05, scale: 0.95, focus: 0 },
 };
 function setRegions(arr) { for (let i = 0; i < 4; i++) S.regions[i] = arr[i] || 0; }
+const MOBILE = window.innerWidth < 760;
+const HERO_X = MOBILE ? 0 : 0.62, HERO_Y = MOBILE ? 1.05 : 0, HERO_SCALE = MOBILE ? 0.8 : 1;
+PRESETS.hero = { ...PRESETS.hero, x: HERO_X, y: HERO_Y, scale: HERO_SCALE };
 function applyPreset(id) {
   const p = PRESETS[id];
   if (!p) return;
@@ -75,17 +78,47 @@ const intro = gsap.timeline({ delay: 0.2 });
 intro.to(S, { explode: 0, duration: 2.6, ease: 'expo.out' }, 0);
 intro.add(flipIn(splits.get($('#hero .display')), $('#hero .display'), { stagger: 0.035, duration: 1.5 }), 0.35);
 intro.add(() => scramble($('#hero .eyebrow'), { duration: 1.1 }), 0.25);
-intro.add(() => $$('.sys-card .mono, .frame .mono').forEach((el, i) => scramble(el, { duration: 0.8, delay: i * 0.05 })), 1.0);
+intro.add(() => $$('.readout .mono, .frame .mono').forEach((el, i) => scramble(el, { duration: 0.8, delay: i * 0.05 })), 1.0);
 intro.from('#hero .reveal', { opacity: 0, y: 30, filter: 'blur(10px)', duration: 1.2, stagger: 0.12, ease: 'expo.out' }, 0.8);
-intro.from('.hero-tags span', { opacity: 0, x: -20, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 1.3);
 intro.add(() => $('#hero .instrument').classList.add('on'), 0.4);
 intro.from('.frame > div, .nav', { opacity: 0, duration: 1, stagger: 0.08 }, 0.6);
-const sysNum = $('.sys-big .num');
-intro.to({ v: 0 }, { v: 4.2, duration: 2.2, ease: 'expo.out', onUpdate() { sysNum.textContent = this.targets()[0].v.toFixed(1); } }, 0.9);
-// hero exit: copy lifts away, dial zooms
-gsap.to('.hero-copy', { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 30%', scrub: true } });
-gsap.to('.hero-dial', { scale: 1.6, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 20%', scrub: true } });
-gsap.to('.sys-card, .hero-tags', { y: -120, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: '20% top', end: 'bottom 30%', scrub: true } });
+const roNum = $('#roNum');
+intro.to({ v: 0 }, { v: 89, duration: 2.4, ease: 'expo.out', onUpdate() { roNum.textContent = Math.round(this.targets()[0].v); } }, 0.9);
+// hero exit: pinned fly-through — copy dissolves, the dial zooms past, the brain rushes the camera
+{
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#hero', start: 'top top', end: '+=90%', pin: true, scrub: 0.5,
+      onToggle: (self) => { if (self.isActive) chapterEl.textContent = '00 · BOOT'; },
+      onUpdate: (self) => {
+        if (!self.isActive) return;
+        const p = self.progress, e = p * p;
+        S.opacity = 1; S.focus = 0; S.regions.fill(0);
+        S.scale = HERO_SCALE + e * 2.8;
+        S.explode = Math.max(0, p - 0.25) * 1.8;
+        S.x = HERO_X * (1 - p);
+        S.y = HERO_Y * (1 - p);
+        S.orbit = p * 1.4;
+      },
+    },
+  });
+  tl.to('.hero-copy', { yPercent: -35, opacity: 0, filter: 'blur(14px)', duration: 0.35, ease: 'power2.in' }, 0)
+    .to('.readout', { y: -60, opacity: 0, filter: 'blur(10px)', duration: 0.3, ease: 'power2.in' }, 0)
+    .to('.scroll-cue', { opacity: 0, duration: 0.1 }, 0)
+    .to('.hero-dial', { scale: 2.6, rotate: 60, opacity: 0, duration: 1, ease: 'power2.in' }, 0);
+}
+// 3D headline: the copy block tilts toward the pointer, layers sit at different depths
+if (window.matchMedia('(hover: hover)').matches) {
+  const tilt = $('[data-tilt]');
+  const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.9, ease: 'power3' }), ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.9, ease: 'power3' });
+  const layers = [['.eyebrow', 40], ['.display', 90], ['.lede', 30], ['.ctas', 60]].map(([sel, z]) => [tilt.querySelector(sel), z]);
+  layers.forEach(([el, z]) => gsap.set(el, { z }));
+  window.addEventListener('pointermove', (e) => {
+    if (window.scrollY > window.innerHeight) return;
+    ry(((e.clientX / window.innerWidth) - 0.5) * 14);
+    rx(-((e.clientY / window.innerHeight) - 0.5) * 10);
+  });
+}
 
 /* ── generic headline reveals: 3D letter flips + RGB split, labels decode, ledes light up ── */
 splits.forEach((chars, el) => {

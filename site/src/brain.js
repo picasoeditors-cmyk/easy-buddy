@@ -58,6 +58,10 @@ function randDir() {
   return [s * Math.cos(th), u, s * Math.sin(th)];
 }
 
+// Phones get ~half the particles so the 3D stays smooth
+const Q = typeof window !== 'undefined' && window.innerWidth < 760 ? 0.5 : 1;
+const CORTEX = Math.round(38000 * Q);
+
 /* ── geometry ────────────────────────────────────────────────────────────── */
 function buildBrain() {
   const pos = [], nor = [], col = [], rnd = [], kind = [], reg = [];
@@ -65,7 +69,7 @@ function buildBrain() {
   const tmp = new THREE.Color();
 
   // Cortex — two hemispheres
-  for (let i = 0; i < 38000; i++) {
+  for (let i = 0; i < CORTEX; i++) {
     const h = i % 2 ? 1 : -1;
     let [dx, dy, dz] = randDir();
     let rx = 1.18, ry = 0.84, rz = 0.56;
@@ -87,7 +91,7 @@ function buildBrain() {
     push([x, y, z], [nx, ny, nz], tmp, R() < 0.55 ? 1 : 0, -1);
   }
   // Cerebellum with folia stripes
-  for (let i = 0; i < 6000; i++) {
+  for (let i = 0; i < Math.round(6000 * Q); i++) {
     const [dx, dy, dz] = randDir();
     const c = [-0.82, -0.6, 0], r = [0.44, 0.27, 0.62];
     let x = c[0] + dx * r[0], y = c[1] + dy * r[1], z = c[2] + dz * r[2];
@@ -113,18 +117,18 @@ function buildBrain() {
     }
   };
   // amygdala — almond
-  cluster(0, 1800, (s) => { const [dx, dy, dz] = randDir(); const k = Math.cbrt(R()); return [0.36 + dx * 0.14 * k, -0.3 + dy * 0.1 * k, s * 0.27 + dz * 0.09 * k, dx, dy, dz]; });
+  cluster(0, Math.round(1800 * Q), (s) => { const [dx, dy, dz] = randDir(); const k = Math.cbrt(R()); return [0.36 + dx * 0.14 * k, -0.3 + dy * 0.1 * k, s * 0.27 + dz * 0.09 * k, dx, dy, dz]; });
   // hippocampus — curved seahorse tube
-  cluster(1, 2600, (s) => {
+  cluster(1, Math.round(2600 * Q), (s) => {
     const t = R(), ang = Math.PI * (0.15 + t * 0.85);
     const cx = 0.42 * Math.cos(ang) - 0.02, cy = -0.28 + 0.3 * Math.sin(ang) * 0.6;
     const [dx, dy, dz] = randDir(); const rr = 0.07 * (1.2 - t * 0.5) * Math.cbrt(R());
     return [cx + dx * rr, cy + dy * rr, s * (0.3 - t * 0.08) + dz * rr, dx, dy, dz];
   });
   // nucleus accumbens — small round
-  cluster(2, 1200, (s) => { const [dx, dy, dz] = randDir(); const k = Math.cbrt(R()) * 0.09; return [0.55 + dx * k, -0.06 + dy * k, s * 0.12 + dz * k, dx, dy, dz]; });
+  cluster(2, Math.round(1200 * Q), (s) => { const [dx, dy, dz] = randDir(); const k = Math.cbrt(R()) * 0.09; return [0.55 + dx * k, -0.06 + dy * k, s * 0.12 + dz * k, dx, dy, dz]; });
   // prefrontal cortex — cap of the frontal lobe
-  cluster(3, 3200, (s) => {
+  cluster(3, Math.round(3200 * Q), (s) => {
     const [dx, dy, dz] = randDir();
     const x = 0.98 + Math.abs(dx) * 0.18, y = 0.2 + dy * 0.42, z = s * (0.28 + Math.abs(dz) * 0.18);
     return [x - 0.12 * Math.pow(Math.abs(dy), 2), y, z, 1, dy, s];
@@ -143,7 +147,7 @@ function buildBrain() {
 function buildSynapses(src) {
   const P = src.attributes.position.array, N = P.length / 3;
   const pick = [];
-  for (let i = 0; i < 1100; i++) pick.push(Math.floor(R() * 38000) * 3);
+  for (let i = 0; i < 1100; i++) pick.push(Math.floor(R() * CORTEX) * 3);
   const pos = [], tt = [], off = [];
   for (let i = 0; i < pick.length; i++) {
     const a = pick[i];
@@ -172,6 +176,7 @@ function buildSynapses(src) {
 /* ── shaders ─────────────────────────────────────────────────────────────── */
 const vert = /* glsl */ `
   uniform float uTime, uPixel, uSize, uExplode, uOpacity, uFocus, uPointer;
+  uniform vec2 uMouse; uniform float uAspect, uMouseOn, uBeat;
   uniform vec3 uRegC[4]; uniform vec3 uRegCol[4]; uniform float uRegOn[4];
   attribute vec3 aNormal; attribute vec3 aColor; attribute float aRand; attribute float aKind; attribute float aRegion;
   varying vec3 vColor; varying float vAlpha; varying float vKind; varying float vRot;
@@ -208,13 +213,20 @@ const vert = /* glsl */ `
     if (!deep) alpha *= mix(1.0, 0.28 + boost*0.9, uFocus);
     vec4 mv = modelViewMatrix*vec4(p, 1.0);
     gl_Position = projectionMatrix*mv;
+    // cursor force field: particles near the pointer are shoved away on screen and flare up
+    vec2 ndc = gl_Position.xy/gl_Position.w;
+    vec2 dv = (ndc - uMouse)*vec2(uAspect, 1.0);
+    float dist = length(dv);
+    float near = smoothstep(0.42, 0.0, dist)*uMouseOn;
+    gl_Position.xy += normalize(dv + 1e-5)/vec2(uAspect, 1.0)*near*0.16*gl_Position.w;
     float size = uSize*(0.55 + aRand*0.9)*(1.0 + boost*1.1)*(deep ? 1.3 : 1.0);
-    gl_PointSize = size*uPixel/(-mv.z);
+    gl_PointSize = size*uPixel/(-mv.z)*(1.0 + near*1.4 + uBeat*0.25);
     vColor = col;
     vKind = aKind;
     vRot = aRand*6.2831 + uTime*(aRand-0.5);
     float twinkle = 0.7 + 0.3*sin(uTime*1.7 + aRand*40.0);
-    vAlpha = alpha*twinkle*uOpacity*(1.0 - uExplode*0.35);
+    vAlpha = alpha*twinkle*uOpacity*(1.0 - uExplode*0.35)*(1.0 + near*1.2 + uBeat*0.45);
+    vColor = mix(vColor, vec3(1.0, 0.55, 0.35), near*0.55);
   }
 `;
 const frag = /* glsl */ `
@@ -263,7 +275,7 @@ const lineFrag = /* glsl */ `
 /* ── scene ───────────────────────────────────────────────────────────────── */
 export function createBrain(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.5 : 1.75);
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
@@ -274,6 +286,7 @@ export function createBrain(canvas) {
   const uniforms = {
     uTime: { value: 0 }, uPixel: { value: dpr * 60 }, uSize: { value: 0.11 },
     uExplode: { value: 0 }, uOpacity: { value: 1 }, uFocus: { value: 0 }, uPointer: { value: 0 },
+    uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uMouseOn: { value: 0 }, uBeat: { value: 0 },
     uRegC: { value: REGIONS.map((r) => new THREE.Vector3(...r.center)) },
     uRegCol: { value: REGIONS.map((r) => new THREE.Color(r.color)) },
     uRegOn: { value: [0, 0, 0, 0] },
@@ -288,6 +301,29 @@ export function createBrain(canvas) {
   const rig = new THREE.Group();   // scroll-driven position / scale
   rig.add(brain);
   scene.add(rig);
+
+  // heartbeat shockwaves: thin rings that expand outward in 3D on every "lub"
+  const waves = [0, 1, 2].map(() => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.012, 160), new THREE.MeshBasicMaterial({ color: 0xff3d2e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    rig.add(m);
+    return m;
+  });
+  // orbit streams: three tilted rings of glowing particles circling the brain
+  const orbits = [[1.75, 0.35, 0.2, 0x00e5ff], [2.05, -0.55, 0.9, 0xff2bd6], [2.4, 0.15, -0.6, 0xffb800]].map(([r, tx, tz, col], k) => {
+    const g = new THREE.BufferGeometry(), pts = [];
+    const n = Math.round(1400 * Q);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, jitter = (R() - 0.5) * 0.06;
+      const dense = 0.5 + 0.5 * Math.sin(a * (3 + k));     // clumped "data packets"
+      if (R() > 0.35 + dense * 0.65) continue;
+      pts.push(Math.cos(a) * (r + jitter), (R() - 0.5) * 0.03, Math.sin(a) * (r + jitter));
+    }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.016, color: col, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+    o.rotation.set(tx, 0, tz);
+    rig.add(o);
+    return o;
+  });
 
   // orbiting dust
   const dustG = new THREE.BufferGeometry();
@@ -306,8 +342,8 @@ export function createBrain(canvas) {
   // public state, written by the scroll story; current values ease toward it
   const state = { opacity: 1, x: 0.85, y: 0, scale: 1, explode: 0, focus: 0, regions: [0, 0, 0, 0], orbit: 0, tilt: 0 };
   const cur = { ...state, regions: [0, 0, 0, 0] };
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  window.addEventListener('pointermove', (e) => { pointer.tx = e.clientX / window.innerWidth - 0.5; pointer.ty = e.clientY / window.innerHeight - 0.5; });
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, on: 0, last: -1e9 };
+  window.addEventListener('pointermove', (e) => { pointer.tx = e.clientX / window.innerWidth - 0.5; pointer.ty = e.clientY / window.innerHeight - 0.5; pointer.last = performance.now(); });
 
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -329,6 +365,10 @@ export function createBrain(canvas) {
     for (const key of ['opacity', 'x', 'y', 'scale', 'explode', 'focus', 'orbit', 'tilt']) cur[key] += (state[key] - cur[key]) * k;
     for (let i = 0; i < 4; i++) { cur.regions[i] += (state.regions[i] - cur.regions[i]) * (1 - Math.exp(-dt * 6)); uniforms.uRegOn.value[i] = cur.regions[i]; }
     pointer.x += (pointer.tx - pointer.x) * k; pointer.y += (pointer.ty - pointer.y) * k;
+    uniforms.uMouse.value.set(pointer.tx * 2, -pointer.ty * 2);
+    uniforms.uAspect.value = camera.aspect;
+    pointer.on += ((performance.now() - pointer.last < 2500 ? 1 : 0) - pointer.on) * k;
+    uniforms.uMouseOn.value = pointer.on;
 
     uniforms.uTime.value = t;
     uniforms.uOpacity.value = cur.opacity;
@@ -338,7 +378,21 @@ export function createBrain(canvas) {
 
     const aspect = camera.aspect;
     rig.position.set(cur.x * Math.min(1.6, aspect), cur.y, 0);
-    rig.scale.setScalar(cur.scale);
+    // heartbeat: lub-dub every ~1.05s
+    const ph = t % 1.05;
+    const beat = Math.exp(-ph * 16) + 0.6 * Math.exp(-Math.max(0, ph - 0.24) * 18) * (ph > 0.24 ? 1 : 0);
+    uniforms.uBeat.value = beat * cur.opacity;
+    rig.scale.setScalar(cur.scale * (1 + 0.022 * beat));
+    waves.forEach((w, i) => {
+      const age = ((t - i * 0.35) % 1.05) / 1.05;              // staggered rings
+      w.scale.setScalar(1.2 + age * 1.8);
+      w.material.opacity = Math.pow(1 - age, 2) * 0.32 * cur.opacity * (1 - cur.explode * 0.8);
+      w.lookAt(camera.position);
+    });
+    orbits.forEach((o, i) => {
+      o.rotation.y = t * (0.12 + i * 0.05) * (i % 2 ? -1 : 1);
+      o.material.opacity = 0.8 * cur.opacity * (1 - Math.min(1, cur.focus));
+    });
     brain.rotation.y = t * 0.12 + cur.orbit + pointer.x * 0.5;
     brain.rotation.x = cur.tilt + pointer.y * 0.25;
     brain.rotation.z = Math.sin(t * 0.3) * 0.03;

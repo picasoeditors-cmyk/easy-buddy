@@ -359,3 +359,54 @@ section.light.alt { background: linear-gradient(180deg, #ffffff 0%, #ececf1 100%
 .mem-count b { font-size: 40px !important; }
 .mem-count b + b { color: rgba(255,255,255,0.35); }
 .mem-count b + b::before { content: '/ '; }
+
+/* ── minimal instrument ─────────────────────────────────────────────────── */
+.instrument.minimal { stroke: rgba(255, 255, 255, 0.5); fill: none; }
+.instrument.minimal.light { stroke: rgba(0, 0, 0, 0.55); }
+.instrument.minimal .hair { stroke-width: 1; }
+.instrument.minimal .hair.faint { stroke-opacity: 0.25; stroke-dasharray: 1 7; }
+.instrument.minimal .tk line { stroke-opacity: 0.55; }
+.instrument.minimal .acc-arc { stroke: var(--acc); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 8px var(--acc)); }
+.instrument.minimal .cap { fill: var(--acc); stroke: none; }
+.instrument.minimal .scan { stroke: rgba(255, 255, 255, 0.9); stroke-width: 1.5; stroke-linecap: round; }
+.instrument.minimal.light .scan { stroke: #000; }
+.instrument.minimal .lb { fill: rgba(255, 255, 255, 0.6); font-size: 11px; letter-spacing: 0.32em; }
+.instrument.minimal.light .lb { fill: rgba(0, 0, 0, 0.55); }
+.hero-dial { opacity: 0.9 !important; }
+
+/* ── slim live readout ──────────────────────────────────────────────────── */
+.readout { position: absolute; right: 4vw; bottom: 10vh; width: 220px; padding: 18px 18px 16px; border-radius: 18px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(20px) saturate(160%); }
+.ro-head { display: flex; justify-content: space-between; color: rgba(255, 255, 255, 0.7); font-size: 10px; }
+.ro-head .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); margin-right: 8px; vertical-align: middle; animation: blip 1.2s infinite; }
+.ro-big { display: flex; align-items: flex-start; margin-top: 14px; line-height: 0.9; }
+.ro-big b { font: 500 72px var(--display); letter-spacing: -0.06em; color: #fff; }
+.ro-big span { font: 500 22px var(--display); color: rgba(255, 255, 255, 0.5); margin: 8px 0 0 4px; }
+.ro-cap { color: var(--emerald); font-size: 9px; margin-top: 6px; }
+.ro-spark { width: 100%; height: 28px; margin: 12px 0 10px; }
+.ro-spark path { fill: none; stroke: var(--emerald); stroke-width: 2; filter: drop-shadow(0 0 6px var(--emerald)); }
+.ro-rows div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 10px; color: rgba(255, 255, 255, 0.55); }
+.ro-rows dd { color: #fff; }
+
+/* ── 3D headline stage ──────────────────────────────────────────────────── */
+#hero { perspective: 1400px; }
+.hero-copy[data-tilt] { transform-style: preserve-3d; will-change: transform; }
+.hero-copy[data-tilt] > * { transform-style: preserve-3d; }
+
+/* ── phone hero ─────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  #hero { height: 100svh; min-height: 640px; }
+  .hero-dial { left: 50% !important; top: 31% !important; width: 118vw !important; opacity: 0.7 !important; }
+  .readout { display: none; }
+  .hero-copy { left: 6vw; right: 6vw; bottom: max(5vh, 28px); }
+  .hero-copy .eyebrow { font-size: 9px; margin-bottom: 14px; }
+  .display { font-size: clamp(50px, 15.5vw, 84px); line-height: 0.92; }
+  .lede { font-size: 16px; margin-top: 16px; }
+  .ctas { flex-direction: column; gap: 10px; margin-top: 22px; }
+  .ctas .btn { justify-content: center; width: 100%; padding: 15px 20px; }
+  .h2 { font-size: clamp(36px, 10vw, 56px); }
+  .mega-track span { font-size: 22vw; }
+}
+@media (max-width: 760px) {
+  .frame > .frame-tr, .frame > .frame-br { display: none; }
+  .hero-dial { top: 25% !important; width: 100vw !important; }
+}
